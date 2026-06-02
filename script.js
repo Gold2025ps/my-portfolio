@@ -158,16 +158,50 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Simulate form submission success
-            formMessage.textContent = 'Thank you! Your message has been sent successfully.';
-            formMessage.className = 'text-center py-3 rounded-xl font-medium mt-4 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
-            formMessage.classList.remove('hidden');
-            
-            contactForm.reset();
-            
-            setTimeout(() => {
-                formMessage.classList.add('hidden');
-            }, 5000);
+            const formData = {
+                name: name.value,
+                email: email.value,
+                subject: subject.value,
+                message: message.value
+            };
+
+            const submitBtn = document.getElementById('submit-btn');
+            const originalBtnText = submitBtn.textContent;
+            submitBtn.textContent = 'Sending...';
+            submitBtn.disabled = true;
+
+            fetch('contact.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    formMessage.textContent = data.message;
+                    formMessage.className = 'text-center py-3 rounded-xl font-medium mt-4 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    formMessage.classList.remove('hidden');
+                    contactForm.reset();
+                } else {
+                    formMessage.textContent = data.message || 'An error occurred.';
+                    formMessage.className = 'text-center py-3 rounded-xl font-medium mt-4 bg-red-500/10 text-red-400 border border-red-500/20';
+                    formMessage.classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                formMessage.textContent = 'Network error. Please try again later.';
+                formMessage.className = 'text-center py-3 rounded-xl font-medium mt-4 bg-red-500/10 text-red-400 border border-red-500/20';
+                formMessage.classList.remove('hidden');
+            })
+            .finally(() => {
+                submitBtn.textContent = originalBtnText;
+                submitBtn.disabled = false;
+                setTimeout(() => {
+                    formMessage.classList.add('hidden');
+                }, 5000);
+            });
         });
 
         const inputs = contactForm.querySelectorAll('input, textarea');
